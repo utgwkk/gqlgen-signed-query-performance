@@ -54,7 +54,7 @@ func BenchmarkServeMux(b *testing.B) {
 					if err != nil {
 						b.Fatal(err)
 					}
-					if _, err := io.ReadAll(resp.Body); err != nil {
+					if _, err := io.Copy(io.Discard, resp.Body); err != nil {
 						b.Fatal(err)
 					}
 					resp.Body.Close()
@@ -82,7 +82,7 @@ func BenchmarkServeMux(b *testing.B) {
 						b.Fatal(err)
 					}
 
-					if _, err := io.ReadAll(resp.Body); err != nil {
+					if _, err := io.Copy(io.Discard, resp.Body); err != nil {
 						b.Fatal(err)
 					}
 					resp.Body.Close()
