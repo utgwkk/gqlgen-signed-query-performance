@@ -10,6 +10,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/lru"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/utgwkk/gqlgen-signed-query-performance/graph"
+	"github.com/utgwkk/gqlgen-signed-query-performance/signedquery"
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
@@ -42,7 +43,9 @@ func NewServeMux(enableSignedQuery bool) *http.ServeMux {
 		Cache: lru.New[string](100),
 	})
 
-	// TODO: enableSignedQuery
+	if enableSignedQuery {
+		srv.Use(&signedquery.SignedQuery{Key: []byte("Kei")})
+	}
 
 	mux.Handle("/query", srv)
 	return mux
