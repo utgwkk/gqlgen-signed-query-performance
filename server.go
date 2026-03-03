@@ -9,7 +9,6 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/lru"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
-	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/utgwkk/gqlgen-signed-query-performance/graph"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -22,6 +21,14 @@ func main() {
 		port = defaultPort
 	}
 
+	mux := NewServeMux(true)
+
+	log.Printf("connect to http://localhost:%s/ for GraphQL playground", port)
+	log.Fatal(http.ListenAndServe(":"+port, mux))
+}
+
+func NewServeMux(enableSignedQuery bool) *http.ServeMux {
+	mux := http.NewServeMux()
 	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
 
 	srv.AddTransport(transport.Options{})
@@ -35,9 +42,8 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
-	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	http.Handle("/query", srv)
+	// TODO: enableSignedQuery
 
-	log.Printf("connect to http://localhost:%s/ for GraphQL playground", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	mux.Handle("/query", srv)
+	return mux
 }
